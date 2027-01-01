@@ -25,7 +25,7 @@ from app.tools import (
     update_discovery_state,
 )
 
-MODEL = "gemini-4-hydrogen"
+MODEL = "gemini-helium"
 
 _RETRY = types.HttpRetryOptions(attempts=3)
 
