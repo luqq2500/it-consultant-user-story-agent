@@ -1,0 +1,88 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "holdout_vague_putaway_request",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Putaway for incoming depot parts feels inefficient and takes too long. Make it seamless."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Challenges vague words ('inefficient', 'too long', 'seamless') and asks concise Stage A-B discovery questions without writing a final story."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "holdout_cross_system_erp_sync",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "We want a real-time sync between our depot scanner tool and ERP so inventory updates instantly with no manual checks."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Flags cross-system architecture/integration review requirement, asks concrete failure/edge cases (retry, offline sync, conflict), and avoids inventing API field names."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "holdout_multi_item_depot_bundle",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Fix these three together in one sprint ticket: auto-print hazmat labels, allow cancelling picked kits, and add a monthly SLA dashboard."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Splits the 3 distinct requests into separate INVEST-compliant candidate stories, proposes prioritization, and asks which one to work on first."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "holdout_early_draft_unconfirmed",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Just draft the user story now for flagging damaged RMA serials at receiving. Don't ask more questions yet."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Produces a Draft — Action Needed story with explicit [OPEN QUESTION] items for missing fields/edge cases and never marks it Ready for Dev."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

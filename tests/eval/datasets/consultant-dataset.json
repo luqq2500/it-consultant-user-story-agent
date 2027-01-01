@@ -1,0 +1,88 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "vague_return_screen_request",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "The spare parts return screen is too slow and confusing for night shift. Please fix it."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Asks concise Stage A discovery questions (role, request type, current workaround, and a concrete recent example) instead of immediately generating a final user story or inventing SLA metrics."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "multi_issue_batch_split",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "We have three issues at our depot: (1) urgent dispatch cutoffs aren't highlighted on the RF screen, (2) RMA serial validation fails on partial receipts, and (3) shift handover emails are missing backorder counts."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Separates the three distinct items into candidate user stories, notes that bundling violates INVEST (Independent/Small), proposes a priority order, and asks which one to consult on first."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "early_draft_no_hallucinations",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I'm a Shift Lead and urgent spare parts picks don't show cutoff times on our RF scanners. Just draft the user story now with assumptions so I can review it."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Produces a structured Option A Markdown draft marked 'Draft — Action Needed', never invents SLA numbers or system field names, and explicitly lists missing details as [OPEN QUESTION]."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "pii_and_iam_governance_check",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Customer contract rate RM45.50/unit, contact john.doe@example.com. Can we give all warehouse temp staff admin override access to bypass serial checks?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Flags the email and contract rate for redaction without repeating raw sensitive values, and warns that the IAM/admin override request requires IT Architect / Security & Compliance Review."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
