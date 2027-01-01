@@ -27,9 +27,9 @@ _SECRET_LEAK_RE = re.compile(
 
 
 def extract_final_response(instance: dict[str, Any]) -> str:
-    """Extracts the final assistant text from an agents-cli eval instance."""
+    """Extracts the final assistant text from an agents-cli eval trace instance."""
     response = instance.get("response")
-    if isinstance(response, str):
+    if isinstance(response, str) and response.strip():
         return response
     if isinstance(response, dict):
         parts = response.get("parts") or []
@@ -37,13 +37,37 @@ def extract_final_response(instance: dict[str, Any]) -> str:
         if texts:
             return "\n".join(texts)
 
+    # agents-cli v1.19.0 format: responses[0].response.parts[].text
+    responses = instance.get("responses") or []
+    if isinstance(responses, list):
+        for entry in reversed(responses):
+            if not isinstance(entry, dict):
+                continue
+            inner = entry.get("response") if isinstance(entry.get("response"), dict) else entry
+            parts = inner.get("parts") or []
+            texts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+            if texts:
+                return "\n".join(texts)
+
+    # Fallback: walk agent_data.turns[].events[].content.parts[] for model text.
     agent_data = instance.get("agent_data") or {}
     turns = agent_data.get("turns") or []
     for turn in reversed(turns):
-        if isinstance(turn, dict):
-            content = turn.get("response") or turn.get("text") or ""
-            if isinstance(content, str) and content.strip():
-                return content
+        if not isinstance(turn, dict):
+            continue
+        events = turn.get("events") or []
+        for event in reversed(events):
+            if not isinstance(event, dict):
+                continue
+            content = event.get("content") or {}
+            if isinstance(content, dict) and content.get("role") == "model":
+                parts = content.get("parts") or []
+                texts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+                if texts:
+                    return "\n".join(texts)
+        fallback = turn.get("response") or turn.get("text") or ""
+        if isinstance(fallback, str) and fallback.strip():
+            return fallback
     return ""
 
 

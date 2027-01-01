@@ -29,19 +29,39 @@ Return ONLY valid JSON:
 
 def _extract_final_response(instance: dict[str, Any]) -> str:
     response = instance.get("response")
-    if isinstance(response, str):
+    if isinstance(response, str) and response.strip():
         return response
     if isinstance(response, dict):
         parts = response.get("parts") or []
         texts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
         if texts:
             return "\n".join(texts)
+    responses = instance.get("responses") or []
+    if isinstance(responses, list):
+        for entry in reversed(responses):
+            if not isinstance(entry, dict):
+                continue
+            inner = entry.get("response") if isinstance(entry.get("response"), dict) else entry
+            parts = inner.get("parts") or []
+            texts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+            if texts:
+                return "\n".join(texts)
     agent_data = instance.get("agent_data") or {}
     for turn in reversed(agent_data.get("turns") or []):
-        if isinstance(turn, dict):
-            content = turn.get("response") or turn.get("text") or ""
-            if isinstance(content, str) and content.strip():
-                return content
+        if not isinstance(turn, dict):
+            continue
+        for event in reversed(turn.get("events") or []):
+            if not isinstance(event, dict):
+                continue
+            content = event.get("content") or {}
+            if isinstance(content, dict) and content.get("role") == "model":
+                parts = content.get("parts") or []
+                texts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+                if texts:
+                    return "\n".join(texts)
+        fallback = turn.get("response") or turn.get("text") or ""
+        if isinstance(fallback, str) and fallback.strip():
+            return fallback
     return ""
 
 
