@@ -25,7 +25,7 @@ from app.tools import (
     update_discovery_state,
 )
 
-MODEL = "gemini-helium"
+MODEL = "gemini-3.5-flash"
 
 _RETRY = types.HttpRetryOptions(attempts=3)
 
